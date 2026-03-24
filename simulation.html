@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Simulation - Controls</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Simulation Controls</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="runways.html">Runways</a>
+            <a href="gates.html">Gates</a>
+            <a href="aircraft.html">Aircraft</a>
+            <a href="simulation.html">Simulation</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="controls">
+            <h2>Simulation Controls</h2>
+            <div class="control-buttons">
+                <button id="start-sim">Start Simulation</button>
+                <button id="pause-sim">Pause Simulation</button>
+                <button id="reset-sim">Reset</button>
+            </div>
+            <div class="simulation-info">
+                <p>Simulation Time: <span id="sim-time">00:00</span></p>
+                <p>Status: <span id="sim-status">Stopped</span></p>
+                <p>Speed: <span id="sim-speed">1x</span></p>
+            </div>
+        </section>
+
+        <section id="events">
+            <h2>Recent Events</h2>
+            <div id="event-log">
+                <!-- Events will be logged here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const socket = io();
+
+        socket.on('update', function(data) {
+            updateSimulationDisplay(data);
+        });
+
+        document.getElementById('start-sim').addEventListener('click', function() {
+            fetch('/api/start', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('sim-status').textContent = 'Running';
+                    }
+                });
+        });
+
+        document.getElementById('pause-sim').addEventListener('click', function() {
+            fetch('/api/pause', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('sim-status').textContent = 'Paused';
+                    }
+                });
+        });
+
+        document.getElementById('reset-sim').addEventListener('click', function() {
+            fetch('/api/reset', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('sim-status').textContent = 'Stopped';
+                        document.getElementById('sim-time').textContent = '00:00';
+                        document.getElementById('sim-speed').textContent = '1x';
+                    }
+                });
+        });
+
+        function updateSimulationDisplay(data) {
+            document.getElementById('sim-time').textContent = formatTime(data.simulationTime);
+            document.getElementById('sim-status').textContent = data.isRunning ? 'Running' : 'Stopped';
+            document.getElementById('sim-speed').textContent = `${data.simulationSpeed}x`;
+
+            const eventLog = document.getElementById('event-log');
+            eventLog.innerHTML = '';
+            data.events.forEach(event => {
+                const div = document.createElement('div');
+                div.className = `event-item ${event.type}`;
+                div.textContent = `[${formatTime(event.time)}] ${event.message}`;
+                eventLog.appendChild(div);
+            });
+        }
+
+        function formatTime(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+        }
+
+        // Initial load
+        fetch('/api/status')
+            .then(response => response.json())
+            .then(data => updateSimulationDisplay(data))
+            .catch(error => console.error('Error loading initial data:', error));
+    </script>
+</body>
+</html>

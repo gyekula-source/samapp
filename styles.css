@@ -1,0 +1,161 @@
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+header {
+    background-color: #333;
+    color: white;
+    padding: 1rem;
+    text-align: center;
+}
+
+nav {
+    margin-top: 1rem;
+}
+
+nav a {
+    color: white;
+    margin: 0 1rem;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+section {
+    background-color: white;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+h1, h2, h3 {
+    color: #333;
+}
+
+/* Dashboard Stats */
+.stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+}
+
+.stat {
+    text-align: center;
+    margin: 1rem;
+    padding: 1rem;
+    background-color: #e9e9e9;
+    border-radius: 5px;
+    min-width: 150px;
+}
+
+/* Lists */
+#aircraft-list, #runway-list, #gate-list, #aircraft-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.aircraft-item, .runway-item, .gate-item {
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    min-width: 200px;
+}
+
+.runway-item.occupied, .gate-item.occupied {
+    background-color: #ffe6e6;
+    border-color: #ff9999;
+}
+
+.runway-item.free, .gate-item.free {
+    background-color: #e6ffe6;
+    border-color: #99ff99;
+}
+
+/* Forms */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 300px;
+}
+
+label {
+    font-weight: bold;
+}
+
+input, select, button {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+    border: none;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+/* Simulation Controls */
+.control-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.simulation-info {
+    margin-top: 1rem;
+}
+
+#event-log {
+    max-height: 300px;
+    overflow-y: auto;
+    background-color: #f9f9f9;
+    padding: 1rem;
+    border-radius: 5px;
+}
+
+.event-item.success {
+    border-left-color: #4CAF50;
+}
+
+.event-item.warning {
+    border-left-color: #ff9800;
+}
+
+.event-item.error {
+    border-left-color: #f44336;
+}
+
+.event-item.info {
+    border-left-color: #2196F3;
+}
+
+.aircraft-actions {
+    margin-top: 0.5rem;
+}
+
+.aircraft-actions button {
+    margin-right: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+}

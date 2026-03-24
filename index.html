@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Simulation - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Airport Simulation Dashboard</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="runways.html">Runways</a>
+            <a href="gates.html">Gates</a>
+            <a href="aircraft.html">Aircraft</a>
+            <a href="simulation.html">Simulation</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="overview">
+            <h2>Airport Overview</h2>
+            <div class="stats">
+                <div class="stat">
+                    <h3>Total Aircraft</h3>
+                    <span id="total-aircraft">0</span>
+                </div>
+                <div class="stat">
+                    <h3>Active Aircraft</h3>
+                    <span id="active-aircraft">0</span>
+                </div>
+                <div class="stat">
+                    <h3>Free Runways</h3>
+                    <span id="free-runways">0/2</span>
+                </div>
+                <div class="stat">
+                    <h3>Free Gates</h3>
+                    <span id="free-gates">0/8</span>
+                </div>
+                <div class="stat">
+                    <h3>Current Time</h3>
+                    <span id="current-time">00:00</span>
+                </div>
+                <div class="stat">
+                    <h3>Status</h3>
+                    <span id="sim-status">STOPPED</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="aircraft-status">
+            <h2>Aircraft Status</h2>
+            <div id="aircraft-list">
+                <!-- Aircraft will be listed here -->
+            </div>
+        </section>
+
+        <section id="recent-events">
+            <h2>Recent Events</h2>
+            <div id="event-log">
+                <!-- Events will be logged here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const socket = io();
+
+        socket.on('update', function(data) {
+            updateDashboard(data);
+        });
+
+        function updateDashboard(data) {
+            // Update stats
+            document.getElementById('total-aircraft').textContent = data.airport.stats.totalAircraft;
+            document.getElementById('active-aircraft').textContent = data.airport.stats.activeAircraft;
+            document.getElementById('free-runways').textContent = `${data.airport.stats.freeRunways}/${data.runways.length}`;
+            document.getElementById('free-gates').textContent = `${data.airport.stats.freeGates}/${data.gates.length}`;
+            document.getElementById('current-time').textContent = formatTime(data.simulationTime);
+            document.getElementById('sim-status').textContent = data.isRunning ? 'RUNNING' : 'STOPPED';
+
+            // Update aircraft list
+            const aircraftList = document.getElementById('aircraft-list');
+            aircraftList.innerHTML = '';
+            data.aircraft.forEach(aircraft => {
+                const div = document.createElement('div');
+                div.className = 'aircraft-item';
+                const runwayInfo = aircraft.runway ? ` (Runway ${aircraft.runway.id})` : '';
+                const gateInfo = aircraft.gate ? ` (Gate ${aircraft.gate.terminal}${aircraft.gate.id})` : '';
+                div.innerHTML = `
+                    <strong>${aircraft.flightNumber}</strong> (${aircraft.id}) - ${aircraft.state}${runwayInfo}${gateInfo}
+                    <br><small>${aircraft.airline} → ${aircraft.destination}</small>
+                `;
+                aircraftList.appendChild(div);
+            });
+
+            // Update events
+            const eventLog = document.getElementById('event-log');
+            eventLog.innerHTML = '';
+            data.events.forEach(event => {
+                const div = document.createElement('div');
+                div.className = `event-item ${event.type}`;
+                div.textContent = `[${formatTime(event.time)}] ${event.message}`;
+                eventLog.appendChild(div);
+            });
+        }
+
+        function formatTime(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+        }
+
+        // Initial load
+        fetch('/api/status')
+            .then(response => response.json())
+            .then(data => updateDashboard(data))
+            .catch(error => console.error('Error loading initial data:', error));
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Simulation - Runways</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Runway Management</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="runways.html">Runways</a>
+            <a href="gates.html">Gates</a>
+            <a href="aircraft.html">Aircraft</a>
+            <a href="simulation.html">Simulation</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="runways">
+            <h2>Runway Status</h2>
+            <div id="runway-list">
+                <!-- Runways will be displayed here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const socket = io();
+
+        socket.on('update', function(data) {
+            updateRunways(data);
+        });
+
+        function updateRunways(data) {
+            const runwayList = document.getElementById('runway-list');
+            runwayList.innerHTML = '';
+            data.runways.forEach(runway => {
+                const div = document.createElement('div');
+                div.className = `runway-item ${runway.occupied ? 'occupied' : 'free'}`;
+                div.innerHTML = `
+                    <h3>Runway ${runway.id}</h3>
+                    <p>Length: ${runway.length} ft</p>
+                    <p>Status: ${runway.occupied ? 'OCCUPIED' : 'FREE'}</p>
+                    ${runway.occupied ? `<p>Aircraft: ${runway.aircraft}</p>` : ''}
+                `;
+                runwayList.appendChild(div);
+            });
+        }
+
+        // Initial load
+        fetch('/api/status')
+            .then(response => response.json())
+            .then(data => updateRunways(data))
+            .catch(error => console.error('Error loading initial data:', error));
+    </script>
+</body>
+</html>

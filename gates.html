@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Simulation - Gates</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Gate Management</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="runways.html">Runways</a>
+            <a href="gates.html">Gates</a>
+            <a href="aircraft.html">Aircraft</a>
+            <a href="simulation.html">Simulation</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="gates">
+            <h2>Gate Status</h2>
+            <div id="gate-list">
+                <!-- Gates will be displayed here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const socket = io();
+
+        socket.on('update', function(data) {
+            updateGates(data);
+        });
+
+        function updateGates(data) {
+            const gateList = document.getElementById('gate-list');
+            gateList.innerHTML = '';
+            data.gates.forEach(gate => {
+                const div = document.createElement('div');
+                div.className = `gate-item ${gate.occupied ? 'occupied' : 'free'}`;
+                div.innerHTML = `
+                    <h3>Gate ${gate.terminal}${gate.id}</h3>
+                    <p>Services: ${gate.services}</p>
+                    <p>Status: ${gate.occupied ? 'OCCUPIED' : 'FREE'}</p>
+                    ${gate.occupied ? `<p>Aircraft: ${gate.aircraft}</p>` : ''}
+                `;
+                gateList.appendChild(div);
+            });
+        }
+
+        // Initial load
+        fetch('/api/status')
+            .then(response => response.json())
+            .then(data => updateGates(data))
+            .catch(error => console.error('Error loading initial data:', error));
+    </script>
+</body>
+</html>

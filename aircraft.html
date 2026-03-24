@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Simulation - Aircraft</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Aircraft Management</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="runways.html">Runways</a>
+            <a href="gates.html">Gates</a>
+            <a href="aircraft.html">Aircraft</a>
+            <a href="simulation.html">Simulation</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="add-aircraft">
+            <h2>Add Aircraft</h2>
+            <button id="add-aircraft-btn">Add Random Aircraft</button>
+            <div id="add-status"></div>
+        </section>
+
+        <section id="aircraft-list">
+            <h2>Current Aircraft</h2>
+            <div id="aircraft-display">
+                <!-- Aircraft will be listed here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const socket = io();
+
+        socket.on('update', function(data) {
+            updateAircraftList(data);
+        });
+
+        document.getElementById('add-aircraft-btn').addEventListener('click', function() {
+            fetch('/api/add-aircraft', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('add-status').textContent = `Added aircraft ${data.aircraft.flightNumber}`;
+                        setTimeout(() => {
+                            document.getElementById('add-status').textContent = '';
+                        }, 3000);
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('add-status').textContent = 'Error adding aircraft';
+                    console.error('Error:', error);
+                });
+        });
+
+        function updateAircraftList(data) {
+            const aircraftDisplay = document.getElementById('aircraft-display');
+            aircraftDisplay.innerHTML = '';
+            data.aircraft.forEach(aircraft => {
+                const div = document.createElement('div');
+                div.className = 'aircraft-item';
+                const runwayInfo = aircraft.runway ? ` (Runway ${aircraft.runway.id})` : '';
+                const gateInfo = aircraft.gate ? ` (Gate ${aircraft.gate.terminal}${aircraft.gate.id})` : '';
+                div.innerHTML = `
+                    <strong>${aircraft.flightNumber}</strong> (${aircraft.id}) - ${aircraft.state}${runwayInfo}${gateInfo}
+                    <br><small>${aircraft.airline} → ${aircraft.destination}</small>
+                    <div class="aircraft-actions">
+                        ${aircraft.state === 'at_gate' ? `<button onclick="takeoff('${aircraft.id}')">Take Off</button>` : ''}
+                        ${aircraft.state === 'approaching' ? `<button onclick="land('${aircraft.id}')">Land</button>` : ''}
+                    </div>
+                `;
+                aircraftDisplay.appendChild(div);
+            });
+        }
+
+        function takeoff(id) {
+            fetch(`/api/takeoff/${id}`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function land(id) {
+            fetch(`/api/land/${id}`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Initial load
+        fetch('/api/status')
+            .then(response => response.json())
+            .then(data => updateAircraftList(data))
+            .catch(error => console.error('Error loading initial data:', error));
+    </script>
+</body>
+</html>
