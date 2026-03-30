@@ -9,6 +9,7 @@ const io = socketIo(server);
 
 // Serve static files
 app.use(express.static(path.join(__dirname)));
+app.use(express.json());
 
 // Simulation classes (same as console app)
 class Aircraft {
@@ -329,6 +330,37 @@ app.post('/api/reset', (req, res) => {
     isRunning = false;
     simulationSpeed = 1;
     logEvent('Simulation reset', 'warning');
+    airport.broadcastUpdate();
+    res.json({ success: true });
+});
+
+app.post('/api/set-speed', (req, res) => {
+    const { speed } = req.body;
+
+    if (typeof speed !== 'number' || speed <= 0) {
+        return res.status(400).json({ success: false, message: 'Invalid speed value' });
+    }
+
+    simulationSpeed = speed;
+    logEvent(`Simulation speed set to ${speed}x`, 'info');
+    airport.broadcastUpdate();
+    res.json({ success: true, simulationSpeed });
+});
+
+app.post('/api/step', (req, res) => {
+    advanceSimulation();
+    airport.broadcastUpdate();
+    res.json({ success: true, simulationTime });
+});
+
+app.post('/api/remove-aircraft/:id', (req, res) => {
+    const aircraft = airport.getAircraftById(req.params.id);
+    if (!aircraft) {
+        return res.status(404).json({ success: false, message: 'Aircraft not found' });
+    }
+
+    airport.removeAircraft(req.params.id);
+    logEvent(`Aircraft ${aircraft.flightNumber} removed manually`, 'warning');
     airport.broadcastUpdate();
     res.json({ success: true });
 });
